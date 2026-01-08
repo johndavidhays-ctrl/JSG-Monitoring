@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JSG Monitoring Assistant</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 520px;
+        padding: 24px;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+
+      .header {
+        background: #111827;
+        color: #fff;
+        padding: 18px 18px 14px 18px;
+      }
+
+      .header h1 {
+        font-size: 18px;
+        margin: 0;
+      }
+
+      .header p {
+        font-size: 12px;
+        margin: 4px 0 0;
+        opacity: 0.8;
+      }
+
+      .messages {
+        height: 360px;
+        overflow-y: auto;
+        padding: 16px;
+        background: #f9fafb;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .bubble {
+        max-width: 85%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        margin-bottom: 10px;
+        line-height: 1.3;
+        font-size: 14px;
+        white-space: pre-wrap;
+      }
+
+      .bot {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        align-self: flex-start;
+      }
+
+      .user {
+        background: #2563eb;
+        color: #fff;
+        margin-left: auto;
+        align-self: flex-end;
+      }
+
+      .inputRow {
+        display: flex;
+        gap: 10px;
+        padding: 14px;
+        border-top: 1px solid #e5e7eb;
+        background: #fff;
+      }
+
+      input {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        font-size: 14px;
+      }
+
+      button {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: none;
+        background: #111827;
+        color: #fff;
+        cursor: pointer;
+        font-size: 14px;
+      }
+
+      .quickRow {
+        display: flex;
+        gap: 10px;
+        padding: 0 14px 14px 14px;
+        flex-wrap: wrap;
+        background: #fff;
+      }
+
+      .chip {
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        padding: 8px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      .callRow {
+        padding: 0 14px 16px 14px;
+        background: #fff;
+      }
+
+      .callBtn {
+        width: 100%;
+        display: inline-block;
+        text-align: center;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #2563eb;
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <div class="card">
+        <div class="header">
+          <h1>JSG Monitoring Assistant</h1>
+          <p>General questions and device help</p>
+        </div>
+
+        <div id="messages" class="messages"></div>
+
+        <div class="inputRow">
+          <input id="chatInput" placeholder="Type your message..." />
+          <button id="sendBtn">Send</button>
+        </div>
+
+        <div class="quickRow">
+          <div class="chip" data-text="payments">Payments</div>
+          <div class="chip" data-text="hours">Office Hours</div>
+          <div class="chip" data-text="gps">GPS</div>
+          <div class="chip" data-text="scram cam">SCRAM CAM</div>
+          <div class="chip" data-text="soberlink">Soberlink</div>
+          <div class="chip" data-text="escalate">Escalate</div>
+        </div>
+
+        <div class="callRow">
+          <a class="callBtn" href="tel:5177888160">Call the Office</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let sessionId = null;
+
+      const messagesEl = document.getElementById("messages");
+      const inputEl = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      function addBubble(text, who) {
+        const div = document.createElement("div");
+        div.className = "bubble " + (who === "user" ? "user" : "bot");
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      async function sendMessage(text) {
+        if (!text) return;
+
+        addBubble(text, "user");
+
+        try {
+          const res = await fetch(window.location.origin + "/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId, message: text })
+          });
+
+          const data = await res.json();
+          sessionId = data.sessionId;
+
+          const replies = Array.isArray(data.replies) ? data.replies : [String(data.replies || "")];
+          replies.filter(Boolean).forEach((r) => addBubble(r, "bot"));
+        } catch (e) {
+          addBubble("Connection error: " + (e && e.message ? e.message : "unknown"), "bot");
+        }
+      }
+
+      sendBtn.addEventListener("click", () => {
+        const text = inputEl.value.trim();
+        inputEl.value = "";
+        sendMessage(text);
+      });
+
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          sendBtn.click();
+        }
+      });
+
+      document.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          sendMessage(chip.getAttribute("data-text"));
+        });
+      });
+
+      addBubble("Please reply with your full name so I can help with general program and device questions.", "bot");
+    </script>
+  </body>
+</html>
