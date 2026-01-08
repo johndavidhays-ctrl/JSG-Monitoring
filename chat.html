@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -11,221 +11,270 @@
         margin: 0;
         padding: 0;
         display: flex;
+        align-items: center;
         justify-content: center;
-        align-items: flex-start;
         min-height: 100vh;
       }
 
-      .wrap {
-        width: 100%;
-        max-width: 520px;
-        padding: 24px;
-      }
-
       .card {
+        width: 420px;
+        max-width: 95vw;
         background: #fff;
         border-radius: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         overflow: hidden;
       }
 
       .header {
         background: #111827;
         color: #fff;
-        padding: 18px 18px 14px 18px;
+        padding: 16px 18px;
       }
 
       .header h1 {
-        font-size: 18px;
         margin: 0;
+        font-size: 18px;
+        font-weight: 700;
       }
 
       .header p {
+        margin: 4px 0 0 0;
         font-size: 12px;
-        margin: 4px 0 0;
-        opacity: 0.8;
+        opacity: 0.9;
       }
 
-      .messages {
+      .chatWrap {
+        padding: 14px;
         height: 360px;
         overflow-y: auto;
-        padding: 16px;
         background: #f9fafb;
-        display: flex;
-        flex-direction: column;
       }
 
-      .bubble {
+      .msg {
         max-width: 85%;
         padding: 10px 12px;
         border-radius: 14px;
-        margin-bottom: 10px;
-        line-height: 1.3;
+        margin: 8px 0;
+        line-height: 1.35;
         font-size: 14px;
         white-space: pre-wrap;
       }
 
       .bot {
-        background: #fff;
+        background: #ffffff;
         border: 1px solid #e5e7eb;
-        align-self: flex-start;
+        border-top-left-radius: 4px;
       }
 
       .user {
         background: #2563eb;
         color: #fff;
         margin-left: auto;
-        align-self: flex-end;
+        border-top-right-radius: 4px;
       }
 
-      .inputRow {
-        display: flex;
-        gap: 10px;
-        padding: 14px;
+      .controls {
+        padding: 12px 14px;
         border-top: 1px solid #e5e7eb;
         background: #fff;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
       }
 
       input {
         flex: 1;
         padding: 10px 12px;
-        border-radius: 10px;
         border: 1px solid #d1d5db;
+        border-radius: 10px;
         font-size: 14px;
+        outline: none;
       }
 
       button {
-        padding: 10px 14px;
-        border-radius: 10px;
         border: none;
         background: #111827;
         color: #fff;
+        padding: 10px 14px;
+        border-radius: 10px;
         cursor: pointer;
         font-size: 14px;
       }
 
-      .quickRow {
-        display: flex;
-        gap: 10px;
-        padding: 0 14px 14px 14px;
-        flex-wrap: wrap;
-        background: #fff;
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
       }
 
-      .chip {
+      .quick {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+
+      .quick button {
         background: #f3f4f6;
+        color: #111827;
         border: 1px solid #e5e7eb;
         padding: 8px 10px;
         border-radius: 999px;
-        cursor: pointer;
-        font-size: 13px;
-      }
-
-      .callRow {
-        padding: 0 14px 16px 14px;
-        background: #fff;
+        font-size: 12px;
       }
 
       .callBtn {
         width: 100%;
-        display: inline-block;
-        text-align: center;
-        padding: 12px 14px;
-        border-radius: 12px;
+        margin-top: 12px;
         background: #2563eb;
-        color: #fff;
-        text-decoration: none;
-        font-weight: 600;
+        font-weight: 700;
+      }
+
+      .status {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      .status.error {
+        color: #b91c1c;
+      }
+
+      .status.ok {
+        color: #065f46;
       }
     </style>
   </head>
 
   <body>
-    <div class="wrap">
-      <div class="card">
-        <div class="header">
-          <h1>JSG Monitoring Assistant</h1>
-          <p>General questions and device help</p>
-        </div>
+    <div class="card">
+      <div class="header">
+        <h1>JSG Monitoring Assistant</h1>
+        <p>General questions and device help</p>
+      </div>
 
-        <div id="messages" class="messages"></div>
+      <div id="chatWrap" class="chatWrap"></div>
 
-        <div class="inputRow">
-          <input id="chatInput" placeholder="Type your message..." />
+      <div class="controls">
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="Type your message..." />
           <button id="sendBtn">Send</button>
         </div>
 
-        <div class="quickRow">
-          <div class="chip" data-text="payments">Payments</div>
-          <div class="chip" data-text="hours">Office Hours</div>
-          <div class="chip" data-text="gps">GPS</div>
-          <div class="chip" data-text="scram cam">SCRAM CAM</div>
-          <div class="chip" data-text="soberlink">Soberlink</div>
-          <div class="chip" data-text="escalate">Escalate</div>
+        <div class="quick">
+          <button data-msg="Payments">Payments</button>
+          <button data-msg="Office Hours">Office Hours</button>
+          <button data-msg="GPS">GPS</button>
+          <button data-msg="SCRAM CAM">SCRAM CAM</button>
+          <button data-msg="Soberlink">Soberlink</button>
+          <button data-msg="Device Help">Device Help</button>
+          <button data-msg="Escalate">Escalate</button>
         </div>
 
-        <div class="callRow">
-          <a class="callBtn" href="tel:5177888160">Call the Office</a>
-        </div>
+        <button class="callBtn" id="callBtn">Call the Office</button>
+
+        <div id="status" class="status"></div>
       </div>
     </div>
 
     <script>
+      const OFFICE_PHONE = "517-788-8160";
+
       let sessionId = null;
+      let waiting = false;
 
-      const messagesEl = document.getElementById("messages");
-      const inputEl = document.getElementById("chatInput");
+      const chatWrap = document.getElementById("chatWrap");
+      const chatInput = document.getElementById("chatInput");
       const sendBtn = document.getElementById("sendBtn");
+      const statusEl = document.getElementById("status");
+      const callBtn = document.getElementById("callBtn");
 
-      function addBubble(text, who) {
+      function setStatus(text, type) {
+        statusEl.textContent = text || "";
+        statusEl.className = "status" + (type ? " " + type : "");
+      }
+
+      function addMessage(text, who) {
         const div = document.createElement("div");
-        div.className = "bubble " + (who === "user" ? "user" : "bot");
+        div.className = "msg " + (who === "user" ? "user" : "bot");
         div.textContent = text;
-        messagesEl.appendChild(div);
-        messagesEl.scrollTop = messagesEl.scrollHeight;
+        chatWrap.appendChild(div);
+        chatWrap.scrollTop = chatWrap.scrollHeight;
+      }
+
+      function setWaiting(isWaiting) {
+        waiting = isWaiting;
+        sendBtn.disabled = isWaiting;
+        chatInput.disabled = isWaiting;
       }
 
       async function sendMessage(text) {
-        if (!text) return;
+        const clean = (text || "").trim();
+        if (!clean) return;
 
-        addBubble(text, "user");
+        addMessage(clean, "user");
+        chatInput.value = "";
+
+        setWaiting(true);
+        setStatus("Sending...", "");
 
         try {
-          const res = await fetch(window.location.origin + "/chat", {
+          const res = await fetch("/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ sessionId, message: text })
+            body: JSON.stringify({
+              sessionId,
+              message: clean
+            })
           });
 
-          const data = await res.json();
-          sessionId = data.sessionId;
+          if (!res.ok) {
+            const errText = await res.text();
+            setStatus("Server error: " + errText, "error");
+            addMessage("Sorry, I could not reach the server. Please try again.", "bot");
+            setWaiting(false);
+            return;
+          }
 
-          const replies = Array.isArray(data.replies) ? data.replies : [String(data.replies || "")];
-          replies.filter(Boolean).forEach((r) => addBubble(r, "bot"));
+          const data = await res.json();
+
+          sessionId = data.sessionId || sessionId;
+
+          const replies = data.replies || [];
+          if (!replies.length) {
+            addMessage("I did not get a reply back. Try again.", "bot");
+          } else {
+            replies.forEach((r) => addMessage(r, "bot"));
+          }
+
+          setStatus("Connected", "ok");
         } catch (e) {
-          addBubble("Connection error: " + (e && e.message ? e.message : "unknown"), "bot");
+          setStatus("Connection error. Make sure the server is running.", "error");
+          addMessage("Sorry, something went wrong connecting to the server. Please try again.", "bot");
         }
+
+        setWaiting(false);
       }
 
-      sendBtn.addEventListener("click", () => {
-        const text = inputEl.value.trim();
-        inputEl.value = "";
-        sendMessage(text);
+      sendBtn.addEventListener("click", () => sendMessage(chatInput.value));
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendMessage(chatInput.value);
       });
 
-      inputEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          sendBtn.click();
-        }
-      });
-
-      document.querySelectorAll(".chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          sendMessage(chip.getAttribute("data-text"));
+      document.querySelectorAll(".quick button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const msg = btn.getAttribute("data-msg");
+          sendMessage(msg);
         });
       });
 
-      addBubble("Please reply with your full name so I can help with general program and device questions.", "bot");
+      callBtn.addEventListener("click", () => {
+        const phoneDigits = OFFICE_PHONE.replace(/[^0-9]/g, "");
+        window.location.href = "tel:" + phoneDigits;
+      });
+
+      addMessage("Please reply with your full name so I can help with general program and device questions.", "bot");
     </script>
   </body>
 </html>
